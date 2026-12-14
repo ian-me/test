@@ -1,0 +1,6 @@
+id=flclash_mitm_ca
+name=SPEAC MITM CA
+version=1
+versionCode=1
+author=SPEAC
+description=Adds SPEAC's MITM certificate to the system's trusted CAs.

@@ -1,66 +1,40 @@
 # SPEAC for Android
 
-SPEAC is an Android VPN client with its own Kotlin/Jetpack Compose codebase, SPEAC branding, and Mihomo tunnel integration. Its dashboard takes visual inspiration from the compact Material card layout in [FlClash](https://github.com/chen08209/FlClash); no FlClash source code is included. The launcher and VPN service use the Mihomo core through the pinned Android bridge; profiles and proxy nodes are supplied by the user. SPEAC does not bundle a VPN provider, server directory, or fabricated connection results. The application ID remains `com.speac.vpn`.
+FlClash 소스 기반의 SPEAC Android VPN 앱입니다. Mihomo(Clash.Meta) 코어를 사용하며, 이 저장소의 배포 대상은 Android `arm64-v8a`입니다.
 
-## What's new in 1.1.2
+[English](README_EN.md) · [简体中文](README_zh_CN.md)
 
-- Reworked the dashboard into compact connection, live traffic, public IP, location, and profile cards.
-- Added labeled Material bottom navigation and refreshed dark/light surfaces while keeping SPEAC's emerald accent.
-- Preserved the existing Mihomo VPN service, subscription import, profile management, and node latency controls.
+## 기능
 
-## Requirements
+- 계정 로그인 없이 XBoard 구독 링크를 가져와 프로필을 추가합니다.
+- Clash/Mihomo 설정과 노드 구성을 사용하며, 실제 노드 지연 시간만 표시합니다. 홈 화면은 ping(ms)만 보여 주고 속도 테스트 수치를 꾸며 표시하지 않습니다.
+- VPN 서비스가 실제로 연결된 상태에서만 보호 상태를 표시합니다.
+- 한국어, 영어, 중국어(간체), 아랍어 UI를 지원합니다.
+- IP 품질 카드는 `https://my.ippure.com/v1/info`의 실제 응답을 사용합니다. 응답에서 제공되지 않은 값은 비워 두며, IPPure가 확인한 IP와 VPN 출구 IP가 다르면 품질 정보를 표시하지 않습니다.
 
-- JDK 17 with `javac`
-- Android SDK Platform 37 and Android Build Tools
-- Android NDK 28.0.13004108
-- ARM64-compatible Android device, Android 7.0 / API 24 or later
-- The included Mihomo AAR at `app/libs/libmihomo-android-v0.3.22.aar`
+## 앱 정보
 
-Set `ANDROID_HOME` and `ANDROID_SDK_ROOT` to your SDK directory. If necessary, set `ANDROID_NDK_HOME` to the NDK 28.0.13004108 directory. The checked-in AAR is pinned and its SHA-256 and API notes are recorded in `MIHOMO-INTEGRATION-NOTES.md`.
+- 앱 ID: release `com.speac.vpn`, debug `com.speac.vpn.dev`
+- 버전: `1.1.3` (ARM64 release versionCode `12103`)
+- 최소 Android API: 24 · 대상 API: 37
+- APK ABI: `arm64-v8a` 단일 ABI
 
-## Build and install
+빌드 결과는 `build/app/outputs/flutter-apk/`에 생성됩니다.
 
-From the project root, build the ARM64 evaluation APKs:
+## 소스에서 빌드
 
-```sh
-./gradlew :app:assembleOtherDebug :app:assembleOtherRelease
+필요한 도구는 Flutter 3.50.3, JDK 21, Android SDK Platform 37, NDK 28.2.13676358, Go 및 Rust 1.99입니다. Rust toolchain은 `plugins/rust_api/rust/rust-toolchain.toml`에 고정되어 있습니다.
+
+```bash
+flutter pub get
+flutter analyze --no-pub
+flutter test --no-pub test/providers/ippure_info_test.dart test/common/xboard_subscription_url_test.dart
+flutter build apk --no-pub --target-platform android-arm64 --split-per-abi --debug
+flutter build apk --no-pub --target-platform android-arm64 --split-per-abi --release
 ```
 
-The output files are:
+예상 결과는 `app-arm64-v8a-debug.apk`와 `app-arm64-v8a-release.apk`입니다. Debug APK에는 `.dev` 앱 ID가 붙어 release 설치본과 별도로 설치됩니다. Release 빌드는 현재 저장소에 release 키가 없으면 Android debug 키로 서명됩니다. 공식 업데이트용 APK는 `android/app/keystore.jks`와 `android/local.properties`에 비공개 release 서명 설정을 한 뒤 빌드해야 합니다. 키나 비밀번호를 저장소에 커밋하지 마세요.
 
-```text
-app/build/outputs/apk/other/debug/SPEAC-1.1.2-vpn-arm64-v8a-debug.apk
-app/build/outputs/apk/other/release/SPEAC-1.1.2-vpn-arm64-v8a.apk
-```
+## 라이선스와 출처
 
-Install the debug APK on an ARM64 Android device with:
-
-```sh
-adb install -r app/build/outputs/apk/other/debug/SPEAC-1.1.2-vpn-arm64-v8a-debug.apk
-```
-
-The build compiles against Android API 37, targets API 36, and packages only `arm64-v8a`. On first connection, approve Android's VPN permission. Import a compatible Clash Meta / Mihomo YAML profile or HTTPS subscription before connecting. XBoard `/api/v1/client/subscribe` URLs are requested with `flag=meta&types=all`, replacing any existing values while preserving the token and other query parameters.
-
-The evaluation release is signed with Android's standard debug key, not a production publishing key. Its signing certificate matches the published 1.1.1 APK, so it can update that test release in place. Use a protected production signing key for a Play Store release.
-
-## What works
-
-- **Real VPN tunnel:** the SPEAC Android `VpnService` passes its TUN descriptor to the bundled Mihomo engine and reports connected only after tunnel startup succeeds.
-- **Profiles:** import local Clash YAML or an HTTPS subscription, select profiles, and refresh subscriptions. XBoard client subscriptions are explicitly requested in Mihomo format and the response must validate as YAML before it is saved.
-- **Locations:** list real outbounds from the imported profile, search, sort, favorite, review recent picks, and select supported nodes. Measure one node or all nodes with Mihomo's HTTP delay API before or during a VPN connection; these are not ICMP pings.
-- **Home:** show tunnel state, separate upload/download rates, a public-IP lookup, and quick paths to locations and profiles.
-- **DNS:** use the imported profile's DNS or choose Cloudflare, Quad9, or Google DNS-over-HTTPS. A changed resolver applies on the next connection.
-- **Automatic connection:** optionally attempt connection with the active profile when SPEAC is opened. Android may request VPN and notification permissions.
-- **Per-app node routing:** assign an installed launcher app to a specific proxy outbound from the active profile. Rules are generated in the runtime YAML; each app must have a unique Android UID, and routing changes apply after reconnecting. Apps sharing a UID are excluded because Android cannot reliably distinguish them through this resolver.
-- **System kill switch:** the settings shortcut opens Android VPN settings. The user can enable SPEAC's Always-on VPN and Block connections without VPN there; Android, not an in-app toggle, enforces those controls.
-- **Languages and appearance:** Korean, English, Simplified Chinese, and Arabic; charcoal-and-emerald dark theme by default with a selectable light theme.
-
-## Verification and limits
-
-The debug and release ARM64 APKs were built with JDK 17, and all four `XboardSubscriptionUrlTest` unit tests passed. The release APK passed `apksigner` verification, and its `com.speac.vpn` package ID, version, and `arm64-v8a` native libraries were checked.
-
-An Android 11 x86_64 AVD was attempted in software TCG mode, but the system server and package manager did not finish starting, so the app could not be installed. An ARM64 AVD cannot run on this x86_64 host. The app therefore could not be launched on-device, and no VPN tunnel or node-delay test was performed on an Android device or emulator.
-
-A user-provided HTTPS subscription was fetched successfully and parsed with the app's SnakeYAML version and validation rules. VPN tunnel startup against the user's service and actual node latency results remain unverified on-device. Before a VPN tunnel is started, SPEAC prepares Mihomo's local controller to allow HTTP delay tests; whether this works on the target Android device still needs on-device verification. Node availability and names come only from the profile the user imports; this app has no provider account, subscription purchase, or built-in global location catalog.
-
-The inherited SagerNet client source remains in the repository, but the SPEAC launcher and the VPN service registered in the Android manifest use the Mihomo path. See `SOURCES.md`, `THIRD_PARTY_NOTICES.md`, and `LICENSE-GPL-3.0.txt` for provenance and license information.
+이 앱은 [FlClash](https://github.com/chen08209/FlClash) 소스에서 파생되어 수정되었습니다. 전체 GPL-3.0 라이선스는 [LICENSE](LICENSE), 구성 요소별 출처와 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), Mihomo 라이선스는 `core/Clash.Meta/LICENSE`에서 확인할 수 있습니다.
