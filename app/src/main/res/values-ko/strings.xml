@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+
+    <!-- SPEAC branded interface -->
+    <string name="title_home">홈</string>
+    <string name="title_locations">위치</string>
+    <string name="title_profiles">프로필</string>
+    <string name="speac_ready_title">원하는 방식으로 안전하게 연결</string>
+    <string name="speac_ready_body">가져온 sing-box 프로필로 연결하세요. SPEAC은 VPN 서버를 제공하지 않습니다.</string>
+    <string name="speac_status_connected">연결됨</string>
+    <string name="speac_status_ready">연결 준비 완료</string>
+    <string name="speac_status_connecting">연결 중…</string>
+    <string name="speac_status_stopping">연결 해제 중…</string>
+    <string name="speac_connect">연결</string>
+    <string name="speac_disconnect">연결 해제</string>
+    <string name="speac_add_profile">프로필 추가</string>
+    <string name="speac_choose_profile">프로필 선택</string>
+    <string name="speac_active_profile">사용 중인 프로필</string>
+    <string name="speac_session">세션 시간</string>
+    <string name="speac_live_traffic">↑ %1$s   ↓ %2$s</string>
+    <string name="speac_live_traffic_label">실시간 트래픽</string>
+    <string name="speac_locations_cta">위치 보기</string>
+    <string name="speac_location_hint">가져온 프로필에서 실제 연결 대상을 선택하세요.</string>
+    <string name="speac_no_profile">선택된 프로필 없음</string>
+    <string name="speac_profile_required">연결하려면 프로필을 먼저 가져오세요.</string>
+    <string name="theme_dark_mode">다크 테마</string>
+    <string name="theme_dark_mode_summary">SPEAC의 차콜·보라색 테마를 사용합니다.</string>
+    <string name="speac_open_source_licenses">오픈소스 라이선스</string>
+    <string name="speac_license_summary">SPEAC 클라이언트 및 sing-box 엔진 · GPL-3.0</string>
+</resources>

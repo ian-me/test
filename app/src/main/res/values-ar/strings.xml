@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+
+    <!-- SPEAC branded interface -->
+    <string name="title_home">الرئيسية</string>
+    <string name="title_locations">المواقع</string>
+    <string name="title_profiles">الملفات الشخصية</string>
+    <string name="speac_ready_title">اتصال خاص بالطريقة التي تناسبك</string>
+    <string name="speac_ready_body">أضف ملف sing-box للاتصال. لا توفر SPEAC خوادم VPN.</string>
+    <string name="speac_status_connected">الاتصال نشط</string>
+    <string name="speac_status_ready">جاهز للاتصال</string>
+    <string name="speac_status_connecting">جارٍ الاتصال…</string>
+    <string name="speac_status_stopping">جارٍ قطع الاتصال…</string>
+    <string name="speac_connect">اتصال</string>
+    <string name="speac_disconnect">قطع الاتصال</string>
+    <string name="speac_add_profile">إضافة ملف</string>
+    <string name="speac_choose_profile">اختيار ملف</string>
+    <string name="speac_active_profile">الملف النشط</string>
+    <string name="speac_session">مدة الجلسة</string>
+    <string name="speac_live_traffic">↑ %1$s   ↓ %2$s</string>
+    <string name="speac_live_traffic_label">حركة المرور المباشرة</string>
+    <string name="speac_locations_cta">استكشاف المواقع</string>
+    <string name="speac_location_hint">اختر مخرجاً فعلياً من ملفك المستورد.</string>
+    <string name="speac_no_profile">لا يوجد ملف محدد</string>
+    <string name="speac_profile_required">استورد ملفاً قبل الاتصال.</string>
+    <string name="theme_dark_mode">المظهر الداكن</string>
+    <string name="theme_dark_mode_summary">استخدم مظهر SPEAC البنفسجي والفحمي.</string>
+    <string name="speac_open_source_licenses">تراخيص مفتوحة المصدر</string>
+    <string name="speac_license_summary">عميل SPEAC ومحرك sing-box · GPL-3.0</string>
+</resources>
