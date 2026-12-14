@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -219,9 +220,9 @@ private fun SpeacRoot(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             Surface(
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp),
                 color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 val destinations = listOf(
@@ -231,7 +232,7 @@ private fun SpeacRoot(
                     SpeacPage.Settings to R.string.nav_settings,
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(64.dp).padding(4.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -242,12 +243,26 @@ private fun SpeacRoot(
                             SpeacPage.Profiles -> Icons.Default.Storage
                             SpeacPage.Settings -> Icons.Default.Settings
                         }
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = stringResource(label),
-                            tint = if (page == destination) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(48.dp).clickable { page = destination }.padding(13.dp),
-                        )
+                        Surface(
+                            onClick = { page = destination },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (page == destination) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = if (page == destination) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = stringResource(label),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(stringResource(label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }

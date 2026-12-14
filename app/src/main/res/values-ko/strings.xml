@@ -36,6 +36,8 @@
     <string name="home_quick_location">출구 노드 선택</string>
     <string name="home_public_ip">공인 IP</string>
     <string name="home_live_traffic">실시간 트래픽</string>
+    <string name="home_download">다운로드</string>
+    <string name="home_upload">업로드</string>
     <string name="home_checking">확인 중…</string>
     <string name="home_ip_unavailable">확인할 수 없음</string>
     <string name="home_ip_source">이 기기에서 확인</string>

@@ -112,7 +112,7 @@ fun LocationsPage(
             singleLine = true,
             placeholder = { Text(stringResource(R.string.locations_search_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.locations_search_hint), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             textStyle = MaterialTheme.typography.bodySmall.copy(color = searchText),
             colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(unfocusedContainerColor = searchSurface, focusedContainerColor = searchSurface, unfocusedBorderColor = MaterialTheme.colorScheme.outline, focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedTextColor = searchText, focusedTextColor = searchText),
         )
@@ -149,7 +149,7 @@ fun LocationsPage(
             androidx.compose.material3.Button(
                 onClick = onTestAllNodes,
                 enabled = latencyAvailable && testingNodes.isEmpty() && nodes.isNotEmpty(),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(stringResource(R.string.locations_test_all), style = MaterialTheme.typography.labelMedium)
@@ -171,7 +171,7 @@ fun LocationsPage(
                             Surface(
                         onClick = { if (node.groupName != null) onSelect(node) },
                         enabled = node.groupName != null,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .55f) else MaterialTheme.colorScheme.outline.copy(alpha = .35f)),
                     ) {
@@ -236,6 +236,6 @@ private fun EmptyLocations(text: String, action: String, onClick: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
-        androidx.compose.material3.Button(onClick = onClick, shape = RoundedCornerShape(8.dp)) { Text(action) }
+        androidx.compose.material3.Button(onClick = onClick, shape = RoundedCornerShape(14.dp)) { Text(action) }
     }
 }

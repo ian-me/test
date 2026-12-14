@@ -14,16 +14,16 @@ object SpeacPalette {
     val violetBright = emeraldBright
     val mint = emerald
     val amber = Color(0xFFF59E0B)
-    val dark = Color(0xFF09090B)
-    val darkPanel = Color(0xFF09090B)
-    val darkRaised = Color(0xFF18181B)
-    val darkLine = Color(0xFF27272A)
-    val light = Color(0xFFFFFFFF)
+    val dark = Color(0xFF111318)
+    val darkPanel = Color(0xFF191D24)
+    val darkRaised = Color(0xFF232832)
+    val darkLine = Color(0xFF303641)
+    val light = Color(0xFFF5F6F8)
     val lightPanel = Color(0xFFFFFFFF)
-    val lightRaised = Color(0xFFF4F4F5)
-    val ink = Color(0xFF09090B)
-    val muted = Color(0xFFA1A1AA)
-    val lightMuted = Color(0xFF71717A)
+    val lightRaised = Color(0xFFEEF0F4)
+    val ink = Color(0xFF171B22)
+    val muted = Color(0xFF9BA4B2)
+    val lightMuted = Color(0xFF687181)
     val danger = Color(0xFFEF4444)
 }
 
@@ -33,9 +33,9 @@ fun SpeacTheme(dark: Boolean, content: @Composable () -> Unit) {
         darkColorScheme(
             primary = SpeacPalette.emerald,
             onPrimary = Color(0xFF052E16),
-            primaryContainer = Color(0xFF14532D),
-            onPrimaryContainer = Color(0xFFDCFCE7),
-            secondary = Color(0xFF27272A),
+            primaryContainer = Color(0xFF17412C),
+            onPrimaryContainer = Color(0xFFD8F9E5),
+            secondary = Color(0xFF303641),
             onSecondary = Color(0xFFFAFAFA),
             tertiary = SpeacPalette.mint,
             background = SpeacPalette.dark,
@@ -49,20 +49,20 @@ fun SpeacTheme(dark: Boolean, content: @Composable () -> Unit) {
         )
     } else {
         lightColorScheme(
-            primary = Color(0xFF15803D),
+            primary = Color(0xFF16864A),
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFDCFCE7),
+            primaryContainer = Color(0xFFDDF7E7),
             onPrimaryContainer = Color(0xFF14532D),
-            secondary = Color(0xFFF4F4F5),
+            secondary = Color(0xFFEEF0F4),
             onSecondary = Color(0xFF18181B),
-            tertiary = Color(0xFF15803D),
+            tertiary = Color(0xFF16864A),
             background = SpeacPalette.light,
             onBackground = SpeacPalette.ink,
             surface = SpeacPalette.lightPanel,
             onSurface = SpeacPalette.ink,
             surfaceVariant = SpeacPalette.lightRaised,
             onSurfaceVariant = SpeacPalette.lightMuted,
-            outline = Color(0xFFE4E4E7),
+            outline = Color(0xFFE1E5EB),
             error = Color(0xFFDC2626),
         )
     }

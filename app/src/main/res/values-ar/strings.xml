@@ -36,6 +36,8 @@
     <string name="home_quick_location">اختر نقطة الخروج</string>
     <string name="home_public_ip">عنوان IP العام</string>
     <string name="home_live_traffic">حركة المرور المباشرة</string>
+    <string name="home_download">تنزيل</string>
+    <string name="home_upload">رفع</string>
     <string name="home_checking">جارٍ التحقق…</string>
     <string name="home_ip_unavailable">غير متاح</string>
     <string name="home_ip_source">تم رصده من هذا الجهاز</string>

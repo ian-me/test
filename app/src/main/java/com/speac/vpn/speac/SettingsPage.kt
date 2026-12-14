@@ -102,7 +102,7 @@ fun SettingsPage(
         Text(stringResource(R.string.settings_eyebrow), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.theme_dark_mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -114,7 +114,7 @@ fun SettingsPage(
 
         Surface(
             onClick = { languageMenu = !languageMenu },
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -124,7 +124,7 @@ fun SettingsPage(
             }
         }
         if (languageMenu) {
-            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Column(Modifier.fillMaxWidth().padding(8.dp)) {
                     languages.forEach { (tag, label) ->
                         TextButton(onClick = { languageMenu = false; onLanguageChange(tag) }, modifier = Modifier.fillMaxWidth()) {
@@ -139,7 +139,7 @@ fun SettingsPage(
         Box {
             Surface(
                 onClick = { dnsMenu = !dnsMenu },
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
@@ -164,7 +164,7 @@ fun SettingsPage(
             }
         }
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.settings_auto_connect), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -177,7 +177,7 @@ fun SettingsPage(
             }
         }
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp)) {
                 Text(stringResource(R.string.settings_app_routes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
@@ -192,22 +192,22 @@ fun SettingsPage(
                     onClick = { showAppRoutes = true },
                     enabled = profile != null && nodes.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(14.dp),
                 ) { Text(stringResource(R.string.settings_configure_apps)) }
             }
         }
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp)) {
                 Text(stringResource(R.string.settings_kill_switch), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.settings_kill_switch_summary), modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onOpenVpnSettings, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(8.dp)) {
+                Button(onClick = onOpenVpnSettings, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(14.dp)) {
                     Text(stringResource(R.string.settings_open_vpn_settings))
                 }
             }
         }
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp)) {
                 Text(stringResource(R.string.settings_engine), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 Spacer(Modifier.height(7.dp))
@@ -216,7 +216,7 @@ fun SettingsPage(
             }
         }
 
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp)) {
                 Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 Spacer(Modifier.height(7.dp))
@@ -272,7 +272,7 @@ private fun AppNodeRoutingDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                     singleLine = true,
                     label = { Text(stringResource(R.string.settings_app_search)) },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(14.dp),
                 )
                 if (apps.isEmpty()) {
                     Text(stringResource(R.string.settings_no_routeable_apps), modifier = Modifier.padding(vertical = 18.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -294,7 +294,7 @@ private fun AppNodeRoutingDialog(
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_cancel)) }
-                    Button(onClick = { onSave(routes) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) { Text(stringResource(R.string.settings_save_routes)) }
+                    Button(onClick = { onSave(routes) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.settings_save_routes)) }
                 }
             }
         }
@@ -309,9 +309,9 @@ private fun AppNodeRouteRow(
     onSelect: (String?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .52f)) {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .52f)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = .14f)) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = .14f)) {
                 Text(app.label.take(1).uppercase(), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.weight(1f)) {
@@ -319,7 +319,7 @@ private fun AppNodeRouteRow(
                 Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box {
-                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.widthIn(max = 150.dp), shape = RoundedCornerShape(8.dp)) {
+                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.widthIn(max = 150.dp), shape = RoundedCornerShape(14.dp)) {
                     Text(selectedNode ?: stringResource(R.string.settings_route_default), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

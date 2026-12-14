@@ -68,12 +68,12 @@ fun ProfilesPage(
             Text(stringResource(R.string.profiles_description), modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { showSubscriptionDialog = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
+            Button(onClick = { showSubscriptionDialog = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
                 Text(stringResource(R.string.profile_add_link))
             }
-            androidx.compose.material3.OutlinedButton(onClick = onImportFile, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
+            androidx.compose.material3.OutlinedButton(onClick = onImportFile, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
                 Text(stringResource(R.string.profile_add_file))
             }
         }
@@ -96,7 +96,7 @@ fun ProfilesPage(
                     Card(
                         onClick = { if (!active) onSelect(profile) },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = if (active) MaterialTheme.colorScheme.primary.copy(alpha = .11f) else MaterialTheme.colorScheme.surfaceVariant),
                         border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary.copy(alpha = .55f) else MaterialTheme.colorScheme.outline),
                     ) {

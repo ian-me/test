@@ -790,6 +790,8 @@
     <string name="home_quick_location">Choose exit</string>
     <string name="home_public_ip">PUBLIC IP</string>
     <string name="home_live_traffic">LIVE TRAFFIC</string>
+    <string name="home_download">Download</string>
+    <string name="home_upload">Upload</string>
     <string name="home_checking">Checking…</string>
     <string name="home_ip_unavailable">Unavailable</string>
     <string name="home_ip_source">Observed from this device</string>

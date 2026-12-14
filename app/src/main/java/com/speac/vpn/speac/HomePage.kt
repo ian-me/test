@@ -7,7 +7,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,10 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,10 +64,10 @@ fun HomePage(
     onLocations: () -> Unit,
     onProfiles: () -> Unit,
 ) {
-    val context = LocalContext.current
     var currentIp by remember { mutableStateOf<String?>(null) }
     var ipLoading by remember { mutableStateOf(false) }
     var refreshCounter by remember { mutableIntStateOf(0) }
+
     suspend fun updateIp() {
         ipLoading = true
         currentIp = withContext(Dispatchers.IO) {
@@ -87,6 +82,7 @@ fun HomePage(
         }
         ipLoading = false
     }
+
     LaunchedEffect(refreshCounter, state.connected) {
         updateIp()
         if (state.connected) {
@@ -97,129 +93,322 @@ fun HomePage(
 
     val nodes = remember(profile?.id, profile?.updatedAt) { MihomoProfileStore.nodes(profile) }
     val selectedCountry = nodes.firstOrNull { it.name == selectedNode }?.country
-    val pageBg = MaterialTheme.colorScheme.background
-    val cardBg = MaterialTheme.colorScheme.surface
-    val softText = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        modifier = Modifier.fillMaxSize().background(pageBg).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp),
-    ) {
-        Spacer(Modifier.height(5.dp))
-        Text("SPEAC", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-        Text(stringResource(R.string.home_connection_title), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    val surface = MaterialTheme.colorScheme.surface
+    val outline = MaterialTheme.colorScheme.outline
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val statusText = when {
+        state.connected -> stringResource(R.string.speac_status_connected)
+        state.connecting -> stringResource(R.string.speac_status_connecting)
+        else -> stringResource(R.string.speac_status_ready)
+    }
+    val statusColor = when {
+        state.connected -> MaterialTheme.colorScheme.primary
+        state.connecting -> SpeacPalette.amber
+        else -> muted
+    }
+    val pulse by rememberInfiniteTransition(label = "speac-connected-pulse").animateFloat(
+        initialValue = 1f,
+        targetValue = 1.045f,
+        animationSpec = infiniteRepeatable(tween(1500), repeatMode = RepeatMode.Reverse),
+        label = "speac-connected-pulse-scale",
+    )
 
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            val pulse by rememberInfiniteTransition(label = "speac-vpn-pulse").animateFloat(
-                initialValue = .98f, targetValue = 1.02f,
-                animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
-                label = "speac-vpn-pulse-scale",
-            )
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(132.dp)) {
-                Box(Modifier.size(126.dp).graphicsLayer {
-                    scaleX = if (state.connected) pulse else 1f
-                    scaleY = if (state.connected) pulse else 1f
-                    alpha = if (state.connected) .35f else .12f
-                }.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape))
-                Surface(onClick = onConnect, enabled = !state.connecting, shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.size(108.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text(countryEmoji(selectedCountry), fontSize = 58.sp) }
-                }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "SPEAC",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.8.sp,
+                )
+                Text(
+                    stringResource(R.string.home_connection_title),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            Text(selectedNode ?: stringResource(R.string.location_choose_hint), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(profile?.name ?: stringResource(R.string.speac_no_profile), color = softText, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(7.dp).background(if (state.connected) MaterialTheme.colorScheme.primary else if (state.connecting) Color(0xFFFFC857) else MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
-                Text(if (state.connected) stringResource(R.string.speac_status_connected) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_status_ready), color = if (state.connected) MaterialTheme.colorScheme.primary else softText, style = MaterialTheme.typography.labelSmall)
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, outline),
+            ) {
+                Text(
+                    "MIHOMO",
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                    color = muted,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                )
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), colors = CardDefaults.cardColors(containerColor = cardBg), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
-            Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricLine(stringResource(R.string.home_public_ip), currentIp ?: if (ipLoading) stringResource(R.string.home_checking) else stringResource(R.string.home_ip_unavailable), stringResource(R.string.home_ip_source)) {
-                    androidx.compose.material3.IconButton(onClick = { refreshCounter++ }, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.home_refresh_ip), modifier = Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = surface,
+            border = BorderStroke(1.dp, outline),
+        ) {
+            Column(
+                modifier = Modifier.padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Surface(
+                        modifier = Modifier.size(54.dp).graphicsLayer {
+                            val scale = if (state.connected) pulse else 1f
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(countryEmoji(selectedCountry), fontSize = 27.sp)
+                        }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            statusText,
+                            color = statusColor,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            selectedNode ?: stringResource(R.string.location_choose_hint),
+                            modifier = Modifier.padding(top = 3.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            profile?.name ?: stringResource(R.string.speac_no_profile),
+                            modifier = Modifier.padding(top = 2.dp),
+                            color = muted,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(statusColor),
+                    )
+                }
+
+                Surface(
+                    onClick = onConnect,
+                    enabled = !state.connecting,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (state.connected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary,
+                    contentColor = if (state.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (state.connecting) {
+                            CircularProgressIndicator(Modifier.size(17.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                if (state.connected) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            if (state.connected) stringResource(R.string.speac_disconnect)
+                            else if (state.connecting) statusText
+                            else stringResource(R.string.speac_connect),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
-                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                MetricLine(stringResource(R.string.home_live_traffic), "↓ ${formatTrafficRate(state.downloadBytesPerSecond)}", "↑ ${formatTrafficRate(state.uploadBytesPerSecond)}")
             }
         }
-        if (!state.error.isNullOrBlank()) {
-            Surface(shape = RoundedCornerShape(8.dp), color = SpeacPalette.danger.copy(alpha = .12f), border = BorderStroke(1.dp, SpeacPalette.danger.copy(alpha = .35f))) {
-                Text(state.error, modifier = Modifier.fillMaxWidth().padding(12.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(onClick = onConnect, enabled = !state.connecting, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = if (state.connected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary, contentColor = if (state.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary) {
-                Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    if (state.connecting) CircularProgressIndicator(Modifier.size(16.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
-                    else Icon(if (state.connected) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text(if (state.connected) stringResource(R.string.speac_disconnect) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_connect), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = surface,
+            border = BorderStroke(1.dp, outline),
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.home_live_traffic),
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text("MIHOMO", color = muted, style = MaterialTheme.typography.labelSmall, letterSpacing = .8.sp)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    TrafficMetric(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.home_download),
+                        arrow = "↓",
+                        value = formatTrafficRate(state.downloadBytesPerSecond),
+                        accent = Color(0xFF63D597),
+                    )
+                    TrafficMetric(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.home_upload),
+                        arrow = "↑",
+                        value = formatTrafficRate(state.uploadBytesPerSecond),
+                        accent = Color(0xFF83AFFF),
+                    )
                 }
             }
-            Surface(onClick = onLocations, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.primary, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
-                Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.home_quick_location), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
-                }
-            }
         }
-        Surface(onClick = onProfiles, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
-            Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("◉", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp)
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = surface,
+            border = BorderStroke(1.dp, outline),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 9.dp, bottom = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.home_location_label), color = softText, style = MaterialTheme.typography.labelSmall)
-                    Text(profile?.name ?: stringResource(R.string.home_no_profile_hint), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.home_public_ip), color = muted, style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        currentIp ?: if (ipLoading) stringResource(R.string.home_checking) else stringResource(R.string.home_ip_unavailable),
+                        modifier = Modifier.padding(top = 3.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(stringResource(R.string.home_ip_source), color = muted, style = MaterialTheme.typography.labelSmall)
                 }
-                Text("›", color = softText, fontSize = 22.sp)
+                androidx.compose.material3.IconButton(onClick = { refreshCounter++ }) {
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.home_refresh_ip),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
+
+        if (!state.error.isNullOrBlank()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = SpeacPalette.danger.copy(alpha = .12f),
+                border = BorderStroke(1.dp, SpeacPalette.danger.copy(alpha = .35f)),
+            ) {
+                Text(
+                    state.error,
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickActionCard(
+                modifier = Modifier.weight(1f),
+                title = stringResource(R.string.home_quick_location),
+                detail = selectedNode ?: stringResource(R.string.location_choose_hint),
+                onClick = onLocations,
+            )
+            QuickActionCard(
+                modifier = Modifier.weight(1f),
+                title = stringResource(R.string.nav_profiles),
+                detail = profile?.name ?: stringResource(R.string.home_no_profile_hint),
+                onClick = onProfiles,
+            )
+        }
+        Spacer(Modifier.height(5.dp))
     }
 }
 
 @Composable
-private fun MetricCard(
+private fun TrafficMetric(
     modifier: Modifier,
-    eyebrow: String,
+    label: String,
+    arrow: String,
     value: String,
-    detail: String,
     accent: Color,
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .34f)),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Column(Modifier.padding(15.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(eyebrow, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
-                trailing?.invoke()
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 11.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            Row(
+                modifier = Modifier.padding(top = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(arrow, color = accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    value,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Spacer(Modifier.height(7.dp))
-            Text(value, color = accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun MetricLine(label: String, value: String, detail: String, trailing: (@Composable () -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            Spacer(Modifier.height(3.dp))
-            Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun QuickActionCard(
+    modifier: Modifier,
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, modifier = Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
         }
-        trailing?.invoke()
     }
 }
 
