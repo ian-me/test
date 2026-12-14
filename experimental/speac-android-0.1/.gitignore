@@ -1,0 +1,9 @@
+.gradle/
+**/build/
+local.properties
+app/libs/core.aar
+core-build.log
+wrapper-build.log
+gradle-build*.log
+app/libs/core-sources.jar
+*.hprof
