@@ -2,6 +2,15 @@
 
 ## Downloads (ARM64 only)
 
+### Mihomo edition
+
+- [Release APK](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-1.0.0-vpn-ARM64-release.apk)
+- [Debug APK](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-1.0.0-vpn-ARM64-debug.apk)
+- [Complete source ZIP](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-Android-vpn-source.zip)
+- [Build guide](mihomo/README.md) · [Mihomo integration notes](mihomo/MIHOMO-INTEGRATION-NOTES.md)
+
+### sing-box edition
+
 - [Release APK](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-1.0.0-ARM64-release.apk)
 - [Debug APK](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-1.0.0-ARM64-debug.apk)
 - [Complete source ZIP](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-Android-source.zip)
