@@ -55,8 +55,8 @@
     <string name="locations_sort_name">الاسم</string>
     <string name="locations_sort_protocol">البروتوكول</string>
     <string name="locations_sort_latency">زمن الاستجابة</string>
-    <string name="locations_latency_http_hint">زمن HTTP عبر كل عقدة · ليس ICMP</string>
-    <string name="locations_latency_requires_connection">اتصل بـ SPEAC لاختبار زمن الاستجابة.</string>
+    <string name="locations_latency_http_hint">تأخير HTTP لكل عقدة · متاح قبل اتصال VPN · ليس ICMP Ping</string>
+    <string name="locations_latency_requires_connection">اختر ملفاً وانتظر حتى يصبح المحرك جاهزاً للاختبار.</string>
     <string name="locations_test_all">اختبار الكل</string>
     <string name="locations_test_latency">اختبار</string>
     <string name="locations_latency_ms">%1$d مللي ثانية</string>
@@ -89,7 +89,7 @@
     <string name="profile_delete">حذف</string>
     <string name="profile_delete_title">هل تريد حذف الملف؟</string>
     <string name="profile_delete_confirmation">سيتم حذف «%1$s» والنسخة المحلية.</string>
-    <string name="profile_link_description">استخدم اشتراك Clash Meta / Mihomo بصيغة YAML. تُطلب اشتراكات XBoard بصيغة flag=meta. لا تدعم اشتراكات sing-box بصيغة JSON أو URI.</string>
+    <string name="profile_link_description">استخدم اشتراك HTTPS بصيغة Clash Meta / Mihomo YAML. يطلب SPEAC من XBoard ‏flag=meta وtypes=all. لا يدعم اشتراكات sing-box بصيغة JSON أو URI.</string>
     <string name="profile_not_mihomo_yaml">هذا ليس YAML صالحاً لـ Mihomo / Clash Meta. تحقق من أن خادم اشتراك XBoard يعرض تنسيق flag=meta.</string>
     <string name="profile_name">اسم الملف</string>
     <string name="profile_import">استيراد</string>

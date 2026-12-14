@@ -55,8 +55,8 @@
     <string name="locations_sort_name">이름순</string>
     <string name="locations_sort_protocol">프로토콜순</string>
     <string name="locations_sort_latency">지연시간순</string>
-    <string name="locations_latency_http_hint">각 노드 경유 HTTP 지연 · ICMP 핑 아님</string>
-    <string name="locations_latency_requires_connection">지연시간을 측정하려면 SPEAC VPN에 연결하세요.</string>
+    <string name="locations_latency_http_hint">노드별 HTTP 지연 · VPN 연결 전에도 측정 가능 · ICMP 핑 아님</string>
+    <string name="locations_latency_requires_connection">프로필을 선택하고 엔진 준비가 끝나면 측정할 수 있습니다.</string>
     <string name="locations_test_all">전체 측정</string>
     <string name="locations_test_latency">측정</string>
     <string name="locations_latency_ms">%1$dms</string>
@@ -89,7 +89,7 @@
     <string name="profile_delete">삭제</string>
     <string name="profile_delete_title">프로필을 삭제할까요?</string>
     <string name="profile_delete_confirmation">“%1$s” 및 기기에 저장된 사본이 삭제됩니다.</string>
-    <string name="profile_link_description">Clash Meta / Mihomo YAML 구독 URL을 입력하세요. XBoard 구독은 flag=meta 형식으로 요청합니다. sing-box JSON/URI 구독은 지원하지 않습니다.</string>
+    <string name="profile_link_description">HTTPS Clash Meta / Mihomo YAML 구독 URL을 입력하세요. XBoard는 flag=meta와 types=all로 요청합니다. sing-box JSON/URI 구독은 지원하지 않습니다.</string>
     <string name="profile_not_mihomo_yaml">유효한 Mihomo / Clash Meta YAML이 아닙니다. XBoard 구독 서버가 flag=meta 형식을 반환하는지 확인하세요.</string>
     <string name="profile_import">가져오기</string>
     <string name="profile_imported">프로필을 가져왔습니다</string>

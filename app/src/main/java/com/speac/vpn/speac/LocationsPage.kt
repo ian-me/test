@@ -1,6 +1,8 @@
 package com.speac.vpn.speac
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,8 @@ fun LocationsPage(
     var filter by rememberSaveable { mutableStateOf(LocationFilter.All) }
     var sort by rememberSaveable { mutableStateOf(LocationSort.Recommended) }
     var sortMenu by remember { mutableStateOf(false) }
+    val searchSurface = MaterialTheme.colorScheme.surfaceVariant
+    val searchText = MaterialTheme.colorScheme.onSurface
     val visible = remember(nodes, query, filter, sort, favorites, recent, latencies) {
         val searched = nodes.filter { node ->
             (query.isBlank() || node.name.contains(query, ignoreCase = true) || node.type.contains(query, ignoreCase = true) || node.country.contains(query, ignoreCase = true)) &&
@@ -85,15 +89,17 @@ fun LocationsPage(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 12.dp)) {
-            Text(stringResource(R.string.locations_eyebrow), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(5.dp))
-            Text(stringResource(R.string.title_locations), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 9.dp)) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.locations_eyebrow), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.title_locations), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 text = profile?.name?.let { stringResource(R.string.locations_profile_count, it, nodes.size) } ?: stringResource(R.string.locations_import_first),
-                modifier = Modifier.padding(top = 4.dp),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 3.dp),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -102,20 +108,22 @@ fun LocationsPage(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(46.dp),
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.locations_search_hint)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            shape = RoundedCornerShape(18.dp),
+            placeholder = { Text(stringResource(R.string.locations_search_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.locations_search_hint), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
+            shape = RoundedCornerShape(8.dp),
+            textStyle = MaterialTheme.typography.bodySmall.copy(color = searchText),
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(unfocusedContainerColor = searchSurface, focusedContainerColor = searchSurface, unfocusedBorderColor = MaterialTheme.colorScheme.outline, focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedTextColor = searchText, focusedTextColor = searchText),
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            FilterChip(selected = filter == LocationFilter.All, onClick = { filter = LocationFilter.All }, label = { Text(stringResource(R.string.locations_filter_all)) })
-            FilterChip(selected = filter == LocationFilter.Favorites, onClick = { filter = LocationFilter.Favorites }, label = { Text(stringResource(R.string.locations_filter_favorites)) })
-            FilterChip(selected = filter == LocationFilter.Recent, onClick = { filter = LocationFilter.Recent }, label = { Text(stringResource(R.string.locations_filter_recent)) })
+            FilterChip(selected = filter == LocationFilter.All, onClick = { filter = LocationFilter.All }, shape = RoundedCornerShape(6.dp), label = { Text(stringResource(R.string.locations_filter_all)) })
+            FilterChip(selected = filter == LocationFilter.Favorites, onClick = { filter = LocationFilter.Favorites }, shape = RoundedCornerShape(6.dp), label = { Text(stringResource(R.string.locations_filter_favorites)) })
+            FilterChip(selected = filter == LocationFilter.Recent, onClick = { filter = LocationFilter.Recent }, shape = RoundedCornerShape(6.dp), label = { Text(stringResource(R.string.locations_filter_recent)) })
             Spacer(Modifier.weight(1f))
             Box {
                 IconButton(onClick = { sortMenu = true }) { Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.locations_sort)) }
@@ -128,7 +136,7 @@ fun LocationsPage(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 0.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -141,8 +149,8 @@ fun LocationsPage(
             androidx.compose.material3.Button(
                 onClick = onTestAllNodes,
                 enabled = latencyAvailable && testingNodes.isEmpty() && nodes.isNotEmpty(),
-                shape = RoundedCornerShape(14.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(stringResource(R.string.locations_test_all), style = MaterialTheme.typography.labelMedium)
             }
@@ -154,8 +162,8 @@ fun LocationsPage(
             visible.isEmpty() -> EmptyLocations(text = stringResource(R.string.locations_no_matches), action = stringResource(R.string.locations_filter_all), onClick = { query = ""; filter = LocationFilter.All })
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(9.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 3.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 14.dp),
             ) {
                         items(visible, key = { it.name }) { node ->
                             val selected = selectedNode == node.name
@@ -163,32 +171,32 @@ fun LocationsPage(
                             Surface(
                         onClick = { if (node.groupName != null) onSelect(node) },
                         enabled = node.groupName != null,
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .12f) else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .65f) else MaterialTheme.colorScheme.outline.copy(alpha = .32f)),
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .55f) else MaterialTheme.colorScheme.outline.copy(alpha = .35f)),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 15.dp, end = 7.dp, top = 13.dp, bottom = 13.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 7.dp, end = 3.dp, top = 5.dp, bottom = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(42.dp)) {
+                            Surface(shape = CircleShape, color = Color.Transparent, modifier = Modifier.size(25.dp)) {
                                 androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                                    Text(countryEmoji(node.country), fontSize = 20.sp)
+                                    Text(countryEmoji(node.country), fontSize = 18.sp)
                                 }
                             }
                             Column(Modifier.weight(1f)) {
-                                Text(node.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(node.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     text = listOfNotNull(node.country.ifBlank { null }, node.type.ifBlank { null }).joinToString(" · ").ifBlank { stringResource(R.string.locations_node) },
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 if (node.groupName == null) Text(stringResource(R.string.location_not_selectable_short), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                                 }
-                                if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             TextButton(
                                 onClick = { onTestNode(node) },
                                 enabled = latencyAvailable && !testing,
@@ -200,13 +208,14 @@ fun LocationsPage(
                                     val latency = latencies[node.name]
                                     Text(
                                         text = if (latency == null) stringResource(R.string.locations_test_latency) else stringResource(R.string.locations_latency_ms, latency),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        color = if (latency != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                     )
                                 }
                             }
                             TextButton(onClick = { onToggleFavorite(node) }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
-                                Text(if (favorites.contains(node.name)) "★" else "☆", color = if (favorites.contains(node.name)) SpeacPalette.amber else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 20.sp)
+                                Text(if (favorites.contains(node.name)) "★" else "☆", color = if (favorites.contains(node.name)) SpeacPalette.amber else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 17.sp)
                             }
                         }
                     }
@@ -227,6 +236,6 @@ private fun EmptyLocations(text: String, action: String, onClick: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
-        androidx.compose.material3.Button(onClick = onClick, shape = RoundedCornerShape(15.dp)) { Text(action) }
+        androidx.compose.material3.Button(onClick = onClick, shape = RoundedCornerShape(8.dp)) { Text(action) }
     }
 }

@@ -7,24 +7,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object SpeacPalette {
-    val emerald = Color(0xFF39D99A)
-    val emeraldBright = Color(0xFF9AF3CB)
+    val emerald = Color(0xFF22C55E)
+    val emeraldBright = Color(0xFF4ADE80)
     // Legacy names remain as aliases for existing SPEAC UI call sites.
     val violet = emerald
     val violetBright = emeraldBright
-    val mint = Color(0xFF78E0B5)
-    val amber = Color(0xFFFFC978)
-    val dark = Color(0xFF070B09)
-    val darkPanel = Color(0xFF101713)
-    val darkRaised = Color(0xFF19231D)
-    val darkLine = Color(0xFF293A30)
-    val light = Color(0xFFF6F4FB)
+    val mint = emerald
+    val amber = Color(0xFFF59E0B)
+    val dark = Color(0xFF09090B)
+    val darkPanel = Color(0xFF09090B)
+    val darkRaised = Color(0xFF18181B)
+    val darkLine = Color(0xFF27272A)
+    val light = Color(0xFFFFFFFF)
     val lightPanel = Color(0xFFFFFFFF)
-    val lightRaised = Color(0xFFEDE9F6)
-    val ink = Color(0xFF17151D)
-    val muted = Color(0xFFA4A2B0)
-    val lightMuted = Color(0xFF706B7A)
-    val danger = Color(0xFFFF7589)
+    val lightRaised = Color(0xFFF4F4F5)
+    val ink = Color(0xFF09090B)
+    val muted = Color(0xFFA1A1AA)
+    val lightMuted = Color(0xFF71717A)
+    val danger = Color(0xFFEF4444)
 }
 
 @Composable
@@ -32,15 +32,16 @@ fun SpeacTheme(dark: Boolean, content: @Composable () -> Unit) {
     val scheme = if (dark) {
         darkColorScheme(
             primary = SpeacPalette.emerald,
-            onPrimary = Color(0xFF032519),
-            primaryContainer = Color(0xFF174B35),
-            onPrimaryContainer = Color(0xFFD7FBE8),
-            secondary = Color(0xFF9AF3CB),
+            onPrimary = Color(0xFF052E16),
+            primaryContainer = Color(0xFF14532D),
+            onPrimaryContainer = Color(0xFFDCFCE7),
+            secondary = Color(0xFF27272A),
+            onSecondary = Color(0xFFFAFAFA),
             tertiary = SpeacPalette.mint,
             background = SpeacPalette.dark,
-            onBackground = Color(0xFFF6F3FD),
+            onBackground = Color(0xFFFAFAFA),
             surface = SpeacPalette.darkPanel,
-            onSurface = Color(0xFFF6F3FD),
+            onSurface = Color(0xFFFAFAFA),
             surfaceVariant = SpeacPalette.darkRaised,
             onSurfaceVariant = SpeacPalette.muted,
             outline = SpeacPalette.darkLine,
@@ -48,20 +49,21 @@ fun SpeacTheme(dark: Boolean, content: @Composable () -> Unit) {
         )
     } else {
         lightColorScheme(
-            primary = Color(0xFF0B8C60),
+            primary = Color(0xFF15803D),
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFC2F3DB),
-            onPrimaryContainer = Color(0xFF002414),
-            secondary = Color(0xFF167A56),
-            tertiary = Color(0xFF2E8068),
+            primaryContainer = Color(0xFFDCFCE7),
+            onPrimaryContainer = Color(0xFF14532D),
+            secondary = Color(0xFFF4F4F5),
+            onSecondary = Color(0xFF18181B),
+            tertiary = Color(0xFF15803D),
             background = SpeacPalette.light,
             onBackground = SpeacPalette.ink,
             surface = SpeacPalette.lightPanel,
             onSurface = SpeacPalette.ink,
             surfaceVariant = SpeacPalette.lightRaised,
             onSurfaceVariant = SpeacPalette.lightMuted,
-            outline = Color(0xFFD5CFDF),
-            error = Color(0xFFB8324A),
+            outline = Color(0xFFE4E4E7),
+            error = Color(0xFFDC2626),
         )
     }
     MaterialTheme(colorScheme = scheme, content = content)

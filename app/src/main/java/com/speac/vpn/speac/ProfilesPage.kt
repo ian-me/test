@@ -34,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,20 +60,20 @@ fun ProfilesPage(
 ) {
     var showSubscriptionDialog by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<MihomoProfile?>(null) }
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 15.dp, bottom = 9.dp)) {
             Text(stringResource(R.string.profiles_eyebrow), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(5.dp))
             Text(stringResource(R.string.title_profiles), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.profiles_description), modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { showSubscriptionDialog = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { showSubscriptionDialog = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
                 Text(stringResource(R.string.profile_add_link))
             }
-            androidx.compose.material3.OutlinedButton(onClick = onImportFile, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
+            androidx.compose.material3.OutlinedButton(onClick = onImportFile, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
                 Text(stringResource(R.string.profile_add_file))
             }
         }
@@ -86,7 +88,7 @@ fun ProfilesPage(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             ) {
                 items(profiles, key = { it.id }) { profile ->
@@ -94,11 +96,11 @@ fun ProfilesPage(
                     Card(
                         onClick = { if (!active) onSelect(profile) },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (active) MaterialTheme.colorScheme.primary.copy(alpha = .11f) else MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary.copy(alpha = .6f) else MaterialTheme.colorScheme.outline.copy(alpha = .35f)),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (active) MaterialTheme.colorScheme.primary.copy(alpha = .11f) else MaterialTheme.colorScheme.surfaceVariant),
+                        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary.copy(alpha = .55f) else MaterialTheme.colorScheme.outline),
                     ) {
-                        Column(Modifier.padding(16.dp)) {
+                        Column(Modifier.padding(13.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(profile.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -110,7 +112,6 @@ fun ProfilesPage(
                             }
                             if (profile.subscriptionUrl.isNotBlank()) {
                                 Spacer(Modifier.height(8.dp))
-                                Text(profile.subscriptionUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     stringResource(R.string.profile_updated_at, SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(profile.updatedAt))),
                                     modifier = Modifier.padding(top = 3.dp),
@@ -170,7 +171,7 @@ private fun SubscriptionDialog(onDismiss: () -> Unit, onAdd: (String, String) ->
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAdd(name, url) }, enabled = url.startsWith("http://") || url.startsWith("https://")) {
+            TextButton(onClick = { onAdd(name, url) }, enabled = url.startsWith("https://", ignoreCase = true)) {
                 Text(stringResource(R.string.profile_import))
             }
         },

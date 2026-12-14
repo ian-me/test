@@ -84,8 +84,8 @@ object MihomoProfileStore {
 
     suspend fun addSubscription(name: String, subscriptionUrl: String): MihomoProfile {
         val normalized = normalizeSubscriptionUrl(subscriptionUrl.trim())
-        require(normalized.startsWith("https://") || normalized.startsWith("http://")) {
-            "Enter an http:// or https:// subscription URL."
+        require(normalized.startsWith("https://", ignoreCase = true)) {
+            "Subscription links must use HTTPS so the access token is encrypted in transit."
         }
         val content = download(normalized)
         validateConfig(content)
@@ -96,6 +96,9 @@ object MihomoProfileStore {
         val existing = profile(id) ?: error("Profile not found")
         require(existing.subscriptionUrl.isNotBlank()) { "This is a local profile." }
         val subscriptionUrl = normalizeSubscriptionUrl(existing.subscriptionUrl)
+        require(subscriptionUrl.startsWith("https://", ignoreCase = true)) {
+            "Subscription links must use HTTPS so the access token is encrypted in transit."
+        }
         val content = download(subscriptionUrl)
         validateConfig(content)
         val file = File(existing.path)
@@ -330,17 +333,7 @@ object MihomoProfileStore {
     }
 
     private fun normalizeSubscriptionUrl(url: String): String {
-        val uri = Uri.parse(url)
-        if (!uri.path.orEmpty().trimEnd('/').endsWith("/api/v1/client/subscribe", ignoreCase = true)) return url
-
-        val parameterNames = uri.queryParameterNames
-        val builder = uri.buildUpon().clearQuery()
-        parameterNames.filterNot { it == "flag" }.forEach { name ->
-            uri.getQueryParameters(name).forEach { value -> builder.appendQueryParameter(name, value) }
-        }
-        builder.appendQueryParameter("flag", "meta")
-        if ("types" !in parameterNames) builder.appendQueryParameter("types", "all")
-        return builder.build().toString()
+        return XboardSubscriptionUrl.normalize(url)
     }
 
     private inline fun <T> HttpURLConnection.useConnection(block: (HttpURLConnection) -> T): T = try {

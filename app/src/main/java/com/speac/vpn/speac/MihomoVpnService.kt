@@ -21,7 +21,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import java.io.File
 
 class MihomoVpnService : VpnService() {
     private val serviceJob = SupervisorJob()
@@ -94,14 +93,8 @@ class MihomoVpnService : VpnService() {
         )
         refreshNotification()
         try {
-            MihomoEngine.load(applicationContext)
-            MihomoProfileStore.prepareProcessResolver()
-            val configFile = MihomoProfileStore.makeRuntimeConfig(profile, selectedGroup, selectedNode)
-            val homeDir = configFile.parentFile ?: File(filesDir, "mihomo")
-            val result = withTimeout(60_000) {
-                MihomoEngine.applyProfile(homeDir.absolutePath, MihomoProfileStore.lastSelectedMapJson())
-            }
-            check(result.isBlank()) { result }
+            val setup = MihomoEngine.configureProfile(applicationContext, profile)
+            setup.getOrElse { throw it }
 
             val builder = Builder()
                 .setSession("SPEAC · ${profile.name}")

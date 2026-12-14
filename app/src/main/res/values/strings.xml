@@ -809,8 +809,8 @@
     <string name="locations_sort_name">Name</string>
     <string name="locations_sort_protocol">Protocol</string>
     <string name="locations_sort_latency">Latency</string>
-    <string name="locations_latency_http_hint">HTTP latency via each node · not ICMP</string>
-    <string name="locations_latency_requires_connection">Connect to SPEAC to test latency.</string>
+    <string name="locations_latency_http_hint">HTTP delay per node · available before VPN connection · not ICMP ping</string>
+    <string name="locations_latency_requires_connection">Select a profile and wait for the engine to be ready.</string>
     <string name="locations_test_all">Test all</string>
     <string name="locations_test_latency">Test</string>
     <string name="locations_latency_ms">%1$d ms</string>
@@ -843,7 +843,7 @@
     <string name="profile_delete">Delete</string>
     <string name="profile_delete_title">Delete profile?</string>
     <string name="profile_delete_confirmation">“%1$s” and its local copy will be removed.</string>
-    <string name="profile_link_description">Use a Clash Meta / Mihomo YAML subscription. XBoard client subscription URLs are requested with flag=meta. sing-box JSON/URI subscriptions are not supported.</string>
+    <string name="profile_link_description">Use an HTTPS Clash Meta / Mihomo YAML subscription. XBoard links request flag=meta and types=all. sing-box JSON/URI subscriptions are not supported.</string>
     <string name="profile_not_mihomo_yaml">This is not valid Mihomo / Clash Meta YAML. For XBoard subscriptions, check that the server returns flag=meta format.</string>
     <string name="profile_import">Import</string>
     <string name="profile_imported">Profile imported</string>

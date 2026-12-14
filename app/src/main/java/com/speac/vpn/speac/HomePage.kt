@@ -95,164 +95,87 @@ fun HomePage(
         }
     }
 
+    val nodes = remember(profile?.id, profile?.updatedAt) { MihomoProfileStore.nodes(profile) }
+    val selectedCountry = nodes.firstOrNull { it.name == selectedNode }?.country
+    val pageBg = MaterialTheme.colorScheme.background
+    val cardBg = MaterialTheme.colorScheme.surface
+    val softText = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize().background(pageBg).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(17.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
-                    .background(Brush.linearGradient(listOf(SpeacPalette.violet, Color(0xFF087A59)))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("S", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text("SPEAC", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-                Text(stringResource(R.string.home_brand_line), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.5.sp)
-            }
-            Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f))) {
-                Text("MIHOMO", modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            }
-        }
+        Spacer(Modifier.height(5.dp))
+        Text("SPEAC", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+        Text(stringResource(R.string.home_connection_title), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .38f)),
-        ) {
-            Box(
-                modifier = Modifier.fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(Color(0xFF0A2118), MaterialTheme.colorScheme.surface, Color(0xFF111D18))))
-                    .padding(horizontal = 22.dp, vertical = 22.dp),
-            ) {
-                val pulse by rememberInfiniteTransition(label = "speac-vpn-pulse").animateFloat(
-                    initialValue = .94f,
-                    targetValue = 1.06f,
-                    animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
-                    label = "speac-vpn-pulse-scale",
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.home_connection_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = if (state.connected) stringResource(R.string.speac_status_connected) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_status_ready),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (state.connected) SpeacPalette.mint else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                        Box(Modifier.size(9.dp).background(if (state.connected) SpeacPalette.mint else SpeacPalette.muted.copy(alpha = .55f), CircleShape))
-                    }
-                    Spacer(Modifier.height(18.dp))
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(190.dp)) {
-                        Box(
-                            modifier = Modifier.size(174.dp).graphicsLayer {
-                                scaleX = if (state.connected) pulse else 1f
-                                scaleY = if (state.connected) pulse else 1f
-                                alpha = if (state.connected) .32f else .17f
-                            }.border(1.dp, SpeacPalette.violet.copy(alpha = .72f), CircleShape),
-                        )
-                        Box(Modifier.size(145.dp).border(1.dp, SpeacPalette.violet.copy(alpha = .16f), CircleShape))
-                        Surface(
-                            onClick = onConnect,
-                            enabled = !state.connecting,
-                            shape = CircleShape,
-                            color = if (state.connected) Color(0xFF18352B) else SpeacPalette.violet,
-                            contentColor = if (state.connected) SpeacPalette.danger else Color(0xFF032519),
-                            shadowElevation = 18.dp,
-                            modifier = Modifier.size(116.dp),
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                if (state.connecting) {
-                                    CircularProgressIndicator(Modifier.size(31.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.5.dp)
-                                } else {
-                                    Icon(if (state.connected) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(34.dp))
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    if (state.connected) stringResource(R.string.speac_disconnect) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_connect),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(13.dp))
-                    Text(
-                        text = profile?.name ?: stringResource(R.string.speac_no_profile),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = selectedNode ?: stringResource(R.string.location_choose_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Surface(onClick = onLocations, shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .9f)) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(stringResource(R.string.home_quick_location), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            val pulse by rememberInfiniteTransition(label = "speac-vpn-pulse").animateFloat(
+                initialValue = .98f, targetValue = 1.02f,
+                animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
+                label = "speac-vpn-pulse-scale",
+            )
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(132.dp)) {
+                Box(Modifier.size(126.dp).graphicsLayer {
+                    scaleX = if (state.connected) pulse else 1f
+                    scaleY = if (state.connected) pulse else 1f
+                    alpha = if (state.connected) .35f else .12f
+                }.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape))
+                Surface(onClick = onConnect, enabled = !state.connecting, shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.size(108.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text(countryEmoji(selectedCountry), fontSize = 58.sp) }
                 }
             }
-        }
-
-        if (!state.error.isNullOrBlank()) {
-            Surface(shape = RoundedCornerShape(16.dp), color = SpeacPalette.danger.copy(alpha = .12f), border = BorderStroke(1.dp, SpeacPalette.danger.copy(alpha = .35f))) {
-                Text(state.error, modifier = Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            Text(selectedNode ?: stringResource(R.string.location_choose_hint), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(profile?.name ?: stringResource(R.string.speac_no_profile), color = softText, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(7.dp).background(if (state.connected) MaterialTheme.colorScheme.primary else if (state.connecting) Color(0xFFFFC857) else MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
+                Text(if (state.connected) stringResource(R.string.speac_status_connected) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_status_ready), color = if (state.connected) MaterialTheme.colorScheme.primary else softText, style = MaterialTheme.typography.labelSmall)
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            MetricCard(
-                modifier = Modifier.weight(1f),
-                eyebrow = stringResource(R.string.home_public_ip),
-                value = currentIp ?: if (ipLoading) stringResource(R.string.home_checking) else stringResource(R.string.home_ip_unavailable),
-                detail = stringResource(R.string.home_ip_source),
-                accent = SpeacPalette.violet,
-                trailing = {
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), colors = CardDefaults.cardColors(containerColor = cardBg), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+            Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricLine(stringResource(R.string.home_public_ip), currentIp ?: if (ipLoading) stringResource(R.string.home_checking) else stringResource(R.string.home_ip_unavailable), stringResource(R.string.home_ip_source)) {
                     androidx.compose.material3.IconButton(onClick = { refreshCounter++ }, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.home_refresh_ip), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.home_refresh_ip), modifier = Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
                     }
-                },
-            )
-            MetricCard(
-                modifier = Modifier.weight(1f),
-                eyebrow = stringResource(R.string.home_live_traffic),
-                value = "↓ ${formatTrafficRate(state.downloadBytesPerSecond)}",
-                detail = "↑ ${formatTrafficRate(state.uploadBytesPerSecond)}",
-                accent = SpeacPalette.mint,
-            )
+                }
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                MetricLine(stringResource(R.string.home_live_traffic), "↓ ${formatTrafficRate(state.downloadBytesPerSecond)}", "↑ ${formatTrafficRate(state.uploadBytesPerSecond)}")
+            }
         }
-
-        Surface(
-            onClick = if (profile == null) onProfiles else onLocations,
-            shape = RoundedCornerShape(22.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .38f)),
-        ) {
-            Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(SpeacPalette.violet.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
-                    Text(if (selectedNode.isNullOrBlank()) "＋" else countryEmoji(MihomoProfileStore.nodes(profile).firstOrNull { it.name == selectedNode }?.country), color = SpeacPalette.violet, fontSize = 20.sp)
+        if (!state.error.isNullOrBlank()) {
+            Surface(shape = RoundedCornerShape(8.dp), color = SpeacPalette.danger.copy(alpha = .12f), border = BorderStroke(1.dp, SpeacPalette.danger.copy(alpha = .35f))) {
+                Text(state.error, modifier = Modifier.fillMaxWidth().padding(12.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Surface(onClick = onConnect, enabled = !state.connecting, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = if (state.connected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary, contentColor = if (state.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary) {
+                Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    if (state.connecting) CircularProgressIndicator(Modifier.size(16.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+                    else Icon(if (state.connected) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(if (state.connected) stringResource(R.string.speac_disconnect) else if (state.connecting) stringResource(R.string.speac_status_connecting) else stringResource(R.string.speac_connect), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
+            }
+            Surface(onClick = onLocations, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.primary, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.home_quick_location), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
+                }
+            }
+        }
+        Surface(onClick = onProfiles, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+            Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("◉", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp)
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.home_location_label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Text(selectedNode ?: stringResource(R.string.location_choose_hint), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(profile?.name ?: stringResource(R.string.home_no_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.home_location_label), color = softText, style = MaterialTheme.typography.labelSmall)
+                    Text(profile?.name ?: stringResource(R.string.home_no_profile_hint), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 25.sp)
+                Text("›", color = softText, fontSize = 22.sp)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -270,7 +193,7 @@ private fun MetricCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(21.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .34f)),
     ) {
@@ -287,8 +210,21 @@ private fun MetricCard(
     }
 }
 
+@Composable
+private fun MetricLine(label: String, value: String, detail: String, trailing: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            Spacer(Modifier.height(3.dp))
+            Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing?.invoke()
+    }
+}
+
 fun countryEmoji(code: String?): String {
-    if (code.isNullOrBlank() || code.length != 2) return "◎"
-    val points = code.uppercase().map { 0x1F1E6 + (it.code - 'A'.code) }
-    return String(points.map(Int::toChar).toCharArray())
+    if (code.isNullOrBlank() || code.length != 2 || !code.all { it in 'A'..'Z' || it in 'a'..'z' }) return "◎"
+    val points = code.uppercase().map { 0x1F1E6 + (it.code - 'A'.code) }.toIntArray()
+    return String(points, 0, points.size)
 }

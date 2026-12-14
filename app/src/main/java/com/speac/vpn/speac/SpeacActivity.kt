@@ -12,23 +12,29 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -153,6 +160,15 @@ private fun SpeacRoot(
 
     fun reload() { refreshKey += 1 }
     fun inform(message: String) { scope.launch { snackbar.showSnackbar(message) } }
+    suspend fun ensureLatencyController(profile: MihomoProfile): Boolean {
+        if (MihomoEngine.state.value.connected) return true
+        val result = MihomoEngine.configureProfile(activity, profile)
+        if (result.isFailure) {
+            inform(result.exceptionOrNull()?.message ?: activity.getString(R.string.locations_test_failed))
+            return false
+        }
+        return true
+    }
 
     val importFile = androidx.activity.compose.rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -202,27 +218,37 @@ private fun SpeacRoot(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(8.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
                 val destinations = listOf(
                     SpeacPage.Home to R.string.nav_home,
                     SpeacPage.Locations to R.string.nav_locations,
                     SpeacPage.Profiles to R.string.nav_profiles,
                     SpeacPage.Settings to R.string.nav_settings,
                 )
-                destinations.forEach { (destination, label) ->
-                    val icon = when (destination) {
-                        SpeacPage.Home -> Icons.Default.Home
-                        SpeacPage.Locations -> Icons.Default.Place
-                        SpeacPage.Profiles -> Icons.Default.Storage
-                        SpeacPage.Settings -> Icons.Default.Settings
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    destinations.forEach { (destination, label) ->
+                        val icon = when (destination) {
+                            SpeacPage.Home -> Icons.Default.Home
+                            SpeacPage.Locations -> Icons.Default.Search
+                            SpeacPage.Profiles -> Icons.Default.Storage
+                            SpeacPage.Settings -> Icons.Default.Settings
+                        }
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = stringResource(label),
+                            tint = if (page == destination) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(48.dp).clickable { page = destination }.padding(13.dp),
+                        )
                     }
-                    NavigationBarItem(
-                        selected = page == destination,
-                        onClick = { page = destination },
-                        icon = { Icon(icon, contentDescription = null) },
-                        label = { Text(stringResource(label)) },
-                        alwaysShowLabel = true,
-                    )
                 }
             }
         },
@@ -252,25 +278,36 @@ private fun SpeacRoot(
                     recent = activeProfile?.id?.let { MihomoProfileStore.recentNodes(it) }.orEmpty(),
                     latencies = latencies,
                     testingNodes = testingNodes,
-                    latencyAvailable = engine.connected && !engine.connecting,
+                    latencyAvailable = activeProfile != null && !engine.connecting,
                     onSelect = { node -> scope.launch { chooseNode(node) } },
                     onToggleFavorite = { node -> activeProfile?.let { MihomoProfileStore.toggleFavorite(it.id, node.name); reload() } },
                     onTestNode = { node ->
-                        if (engine.connected && !engine.connecting && node.name !in testingNodes) {
+                        val profileForTest = activeProfile
+                        if (profileForTest != null && !engine.connecting && node.name !in testingNodes) {
                             testingNodes = testingNodes + node.name
                             scope.launch {
+                                val ready = ensureLatencyController(profileForTest)
+                                if (!ready) {
+                                    testingNodes = testingNodes - node.name
+                                    return@launch
+                                }
                                 val result = MihomoController.testDelay(node.name)
                                 testingNodes = testingNodes - node.name
                                 result.onSuccess { delay -> latencies = latencies + (node.name to delay) }
-                                    .onFailure { inform(activity.getString(R.string.locations_test_failed)) }
+                                    .onFailure { error -> inform(error.message ?: activity.getString(R.string.locations_test_failed)) }
                             }
                         }
                     },
                     onTestAllNodes = {
                         val pending = nodes.filterNot { it.name in testingNodes }
-                        if (engine.connected && !engine.connecting && pending.isNotEmpty()) {
+                        val profileForTest = activeProfile
+                        if (profileForTest != null && !engine.connecting && pending.isNotEmpty()) {
                             testingNodes = testingNodes + pending.map { it.name }
                             scope.launch {
+                                if (!ensureLatencyController(profileForTest)) {
+                                    testingNodes = testingNodes - pending.map { it.name }.toSet()
+                                    return@launch
+                                }
                                 val semaphore = Semaphore(4)
                                 var succeeded = 0
                                 var failed = 0

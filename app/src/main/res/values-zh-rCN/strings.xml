@@ -780,8 +780,8 @@
     <string name="locations_sort_name">名称</string>
     <string name="locations_sort_protocol">协议</string>
     <string name="locations_sort_latency">延迟</string>
-    <string name="locations_latency_http_hint">经各节点的 HTTP 延迟 · 非 ICMP</string>
-    <string name="locations_latency_requires_connection">连接 SPEAC VPN 后才能测试延迟。</string>
+    <string name="locations_latency_http_hint">经各节点的 HTTP 延迟 · VPN 连接前也可测量 · 非 ICMP Ping</string>
+    <string name="locations_latency_requires_connection">请选择配置，并等待引擎准备完成后再测试。</string>
     <string name="locations_test_all">全部测试</string>
     <string name="locations_test_latency">测试</string>
     <string name="locations_latency_ms">%1$d 毫秒</string>
@@ -814,7 +814,7 @@
     <string name="profile_delete">删除</string>
     <string name="profile_delete_title">删除配置？</string>
     <string name="profile_delete_confirmation">“%1$s”及其本地副本将被删除。</string>
-    <string name="profile_link_description">请输入 Clash Meta / Mihomo YAML 订阅链接。XBoard 客户端订阅会以 flag=meta 格式请求。不支持 sing-box JSON/URI 订阅。</string>
+    <string name="profile_link_description">请输入 HTTPS Clash Meta / Mihomo YAML 订阅链接。XBoard 会以 flag=meta 和 types=all 请求。不支持 sing-box JSON/URI 订阅。</string>
     <string name="profile_not_mihomo_yaml">这不是有效的 Mihomo / Clash Meta YAML。请确认 XBoard 订阅服务器返回 flag=meta 格式。</string>
     <string name="profile_import">导入</string>
     <string name="profile_imported">配置已导入</string>
