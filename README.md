@@ -1,98 +1,56 @@
 # SPEAC for Android
 
-## Downloads (ARM64 only)
-
-### Mihomo edition
-
-- [Release APK](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-1.0.0-vpn-ARM64-release.apk)
-- [Debug APK](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-1.0.0-vpn-ARM64-debug.apk)
-- [Complete source ZIP](https://github.com/ian-me/test/releases/download/mihomo-v1.0.0/SPEAC-Android-vpn-source.zip)
-- [Build guide](mihomo/README.md) · [Mihomo integration notes](mihomo/MIHOMO-INTEGRATION-NOTES.md)
-
-### sing-box edition
-
-- [Release APK](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-1.0.0-ARM64-release.apk)
-- [Debug APK](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-1.0.0-ARM64-debug.apk)
-- [Complete source ZIP](https://github.com/ian-me/test/releases/download/v1.0.0/SPEAC-Android-source.zip)
-
-
-SPEAC is an Android-only, sing-box-based VPN client. It uses user-imported profiles and does not bundle VPN servers or fabricate locations or latency results. The app package is `com.speac.vpn`; the included engine is sing-box 1.14.9.
+SPEAC is an Android VPN client with a charcoal-and-emerald interface inspired by the user-provided [VPN Mobile App design](https://www.figma.com/community/file/1461690797433768415/vpn-mobile-app). The launcher and VPN service use the Mihomo core through the pinned Android bridge; profiles and proxy nodes are supplied by the user. SPEAC does not bundle a VPN provider, server directory, or fabricated connection results. The application ID remains `com.speac.vpn`.
 
 ## Requirements
 
-- JDK 17
+- JDK 17 with `javac`
 - Android SDK Platform 37 and Android Build Tools
-- Android NDK 28.0.13004108 (used by native dependencies)
-- ARM64 engine archives `app/libs/libbox.aar` and `app/libs/libbox-legacy.aar`
+- Android NDK 28.0.13004108
+- ARM64-compatible Android device, Android 7.0 / API 24 or later
+- The included Mihomo AAR at `app/libs/libmihomo-android-v0.3.22.aar`
 
-Set `ANDROID_HOME`/`ANDROID_SDK_ROOT` to the SDK directory. If needed, set `ANDROID_NDK_HOME` to its `ndk/28.0.13004108` directory. The engine archives are included in the source ZIP; they are excluded from Git by `.gitignore` because of their size.
+Set `ANDROID_HOME` and `ANDROID_SDK_ROOT` to your SDK directory. If necessary, set `ANDROID_NDK_HOME` to the NDK 28.0.13004108 directory. The checked-in AAR is pinned and its SHA-256 and API notes are recorded in `MIHOMO-INTEGRATION-NOTES.md`.
 
-## Build debug and release APKs
+## Build and install
 
-From the project root:
+From the project root, build the ARM64 evaluation APKs:
 
 ```sh
 ./gradlew :app:assembleOtherDebug :app:assembleOtherRelease
 ```
 
-The direct-install `other` flavor outputs APKs under:
+The output files are:
 
 ```text
-app/build/outputs/apk/other/debug/
-app/build/outputs/apk/other/release/
+app/build/outputs/apk/other/debug/SPEAC-1.1.0-vpn-arm64-v8a-debug.apk
+app/build/outputs/apk/other/release/SPEAC-1.1.0-vpn-arm64-v8a.apk
 ```
 
-Install the generated debug APK on an ARM64 Android device with:
+Install the debug APK on an ARM64 Android device with:
 
 ```sh
-adb install -r app/build/outputs/apk/other/debug/SPEAC-1.0.0-arm64-v8a-debug.apk
+adb install -r app/build/outputs/apk/other/debug/SPEAC-1.1.0-vpn-arm64-v8a-debug.apk
 ```
 
-This build compiles against Android API 37, targets Android API 36, packages `arm64-v8a` only, and requires Android API 24 or later. VPN use requires importing a compatible profile or subscription and granting Android's VPN permission when prompted.
+The build compiles against Android API 37, targets API 36, and packages only `arm64-v8a`. On first connection, approve Android's VPN permission. Import a compatible Clash Meta / Mihomo YAML profile or subscription before connecting. XBoard `/api/v1/client/subscribe` URLs are requested with `flag=meta`; `types=all` is added only when the URL does not already specify `types`.
 
-## Signing note
+The evaluation release is signed with the standard debug key, not a publishing key. It is intended for local installation and testing; create and protect a user-owned signing key before publishing. An APK signed with a different key cannot update this evaluation APK in place.
 
-The local release variant is signed with the standard debug key so it can be installed for evaluation. This key is not a publishing/upload key. Create and protect a user-owned signing key and update the `release` signing configuration before publishing. An APK signed by a different key cannot update this evaluation APK in place.
+## What works
 
-## Included features
+- **Real VPN tunnel:** the SPEAC Android `VpnService` passes its TUN descriptor to the bundled Mihomo engine and reports connected only after tunnel startup succeeds.
+- **Profiles:** import local Clash YAML or an HTTP(S) subscription, select profiles, and refresh subscriptions. XBoard client subscriptions are explicitly requested in Mihomo format and the response must validate as YAML before it is saved.
+- **Locations:** list real outbounds from the imported profile, search, sort, favorite, review recent picks, and select supported nodes. Measure one node or all nodes with Mihomo's HTTP delay API and sort by measured latency; the tests require an active tunnel and are not ICMP pings.
+- **Home:** show tunnel state, live traffic counters, a public-IP lookup, and a quick path to locations.
+- **DNS:** use the imported profile's DNS or choose Cloudflare, Quad9, or Google DNS-over-HTTPS. A changed resolver applies on the next connection.
+- **Automatic connection:** optionally attempt connection with the active profile when SPEAC is opened. Android may request VPN and notification permissions.
+- **Per-app node routing:** assign an installed launcher app to a specific proxy outbound from the active profile. Rules are generated in the runtime YAML; each app must have a unique Android UID, and routing changes apply after reconnecting. Apps sharing a UID are excluded because Android cannot reliably distinguish them through this resolver.
+- **System kill switch:** the settings shortcut opens Android VPN settings. The user can enable SPEAC's Always-on VPN and Block connections without VPN there; Android, not an in-app toggle, enforces those controls.
+- **Languages and appearance:** Korean, English, Simplified Chinese, and Arabic; charcoal-and-emerald dark theme by default with a selectable light theme.
 
-- Home, Locations, Profiles, and Settings navigation
-- Local profile/subscription import through the inherited sing-box client
-- Android VPN service lifecycle and VPN permission flow
-- Live traffic and session state when supplied by the service
-- Korean, English, Simplified Chinese, and Arabic resources
-- SPEAC dark theme with a user-selectable light theme
+## Verification and limits
 
-Locations and latency show only entries and measurements supplied by imported profiles and the client. This build has no commercial server directory, server purchase/login flow, or provider-specific subscription portal. Package-level VPN routing and sing-box capabilities depend on the Android version and imported configuration.
+The Gradle build produces ARM64 Debug and Release APKs. No Android device or emulator or actual XBoard subscription URL was available for end-to-end testing, so tunnel startup against the user's service and real node latency results remain unverified on-device. The HTTP delay controls are enabled only after Mihomo is running. Node availability and names come only from the profile the user imports; this app has no provider account, subscription purchase, or built-in global location catalog.
 
-## Current limitations
-
-- Locations displays real outbound groups and supports connection testing; built-in location search, sorting, favorites, and recent-location views are not implemented.
-- The Home screen does not fetch or display the public IP address, and it does not provide a separate quick-connect location picker.
-- The APKs were build- and signature-verified, but were not installed or runtime-tested because no Android device was connected during this build.
-
-## Source, documentation, and license
-
-See `SOURCES.md` and `THIRD_PARTY_NOTICES.md` for upstream provenance and dependencies. The SFA-derived client and sing-box engine are licensed under GPL-3.0-or-later; the complete GPL text is in `LICENSE-GPL-3.0.txt`. The inherited `LICENSE` notice is retained verbatim:
-
-```
-Copyright (C) 2022 by nekohasekai <contact-sagernet@sekai.icu>
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program. If not, see <http://www.gnu.org/licenses/>.
-
-In addition, no derivative work may use the name or imply association
-with this application without prior consent.
-```
-
-The inherited README also states: “Under the license, forks of the app are not allowed to be listed on F-Droid or other app stores under the original name.”
+The inherited SagerNet client source remains in the repository, but the SPEAC launcher and the VPN service registered in the Android manifest use the Mihomo path. See `SOURCES.md`, `THIRD_PARTY_NOTICES.md`, and `LICENSE-GPL-3.0.txt` for provenance and license information.

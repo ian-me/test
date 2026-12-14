@@ -72,7 +72,7 @@ android {
         targetSdk = 36
         versionCode = getVersionProps("VERSION_CODE").toInt()
         versionName = getVersionProps("VERSION_NAME")
-        base.archivesName.set("SPEAC-${versionName}")
+        base.archivesName.set("SPEAC-${versionName}-vpn")
     }
 
     signingConfigs {
@@ -178,6 +178,10 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    // SPEAC's Android VPN path uses the pinned Mihomo binding and parses Clash YAML profiles.
+    implementation(files("libs/libmihomo-android-v0.3.22.aar"))
+    implementation("org.yaml:snakeyaml:2.4")
 
     // libbox
     "playImplementation"(files("libs/libbox.aar"))

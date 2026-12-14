@@ -12,6 +12,11 @@
 #   public *;
 #}
 
+# SnakeYAML resolves tags, constructors, and node handlers reflectively.
+-keep class org.yaml.snakeyaml.** { *; }
+# Profile parsing uses SafeConstructor maps/lists, not JavaBeans introspection.
+-dontwarn java.beans.**
+
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_dns">DNS 리졸버</string>
+    <string name="settings_dns_profile">프로필 DNS 사용</string>
+    <string name="settings_dns_cloudflare">Cloudflare · 1.1.1.1</string>
+    <string name="settings_dns_quad9">Quad9 · 9.9.9.9</string>
+    <string name="settings_dns_google">Google · 8.8.8.8</string>
+    <string name="settings_dns_reconnect">선택한 DNS는 다음 연결부터 적용됩니다.</string>
+    <string name="settings_auto_connect">앱 실행 시 자동 연결</string>
+    <string name="settings_auto_connect_summary">다음 앱 실행 시 활성 프로필로 연결을 시도합니다. VPN 권한이 필요합니다.</string>
+    <string name="settings_app_routes">앱별 노드 지정</string>
+    <string name="settings_app_routes_no_profile">먼저 Clash/Mihomo 프로필을 선택하세요.</string>
+    <string name="settings_app_routes_count">%1$d개 앱에 전용 노드 지정됨</string>
+    <string name="settings_app_routes_summary">선택한 앱은 지정한 프록시 노드를 사용하고, 나머지는 프로필 규칙을 따릅니다.</string>
+    <string name="settings_configure_apps">앱별 노드 설정</string>
+    <string name="settings_kill_switch">항상 켜기 VPN 및 킬 스위치</string>
+    <string name="settings_kill_switch_summary">Android VPN 설정에서 SPEAC의 ‘항상 켜기’와 ‘VPN 미사용 연결 차단’을 켜면 Android가 킬 스위치를 적용합니다.</string>
+    <string name="settings_open_vpn_settings">Android VPN 설정 열기</string>
+    <string name="settings_app_routes_dialog_summary">앱마다 사용할 Mihomo 프록시 노드를 선택합니다. 변경 사항은 VPN 재연결 후 적용됩니다.</string>
+    <string name="settings_app_search">앱 또는 패키지 이름 검색</string>
+    <string name="settings_no_routeable_apps">라우팅할 실행 앱이 없습니다. Android UID를 공유하는 앱은 제외됩니다.</string>
+    <string name="settings_route_default">프로필 규칙</string>
+    <string name="settings_save_routes">라우팅 저장</string>
+</resources>

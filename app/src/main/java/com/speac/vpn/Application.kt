@@ -52,12 +52,6 @@ class Application : Application() {
         AppLifecycleObserver.register(this)
 
 //        Seq.setContext(this)
-        runCatching {
-            Libbox.setLocale(Locale.getDefault().toLanguageTag())
-        }.onFailure {
-            Log.d("Application", "set locale: ${it.message}")
-        }
-
         filesDir.mkdirs()
         cacheDir.mkdirs()
         installWorkingDir()
@@ -68,11 +62,6 @@ class Application : Application() {
             HookStatusClient.register(this@Application)
             PrivilegeSettingsClient.register(this@Application)
             PackageQueryManager.registerListeners()
-            runCatching {
-                setupLibbox()
-            }.onFailure {
-                Log.w("Application", "setup libbox: ${it.message}")
-            }
             UpdateProfileWork.reconfigureUpdater()
             HookModuleUpdateNotifier.sync(this@Application)
             TaildropFiles.cleanCache()

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_dns">DNS resolver</string>
+    <string name="settings_dns_profile">Use profile DNS</string>
+    <string name="settings_dns_cloudflare">Cloudflare · 1.1.1.1</string>
+    <string name="settings_dns_quad9">Quad9 · 9.9.9.9</string>
+    <string name="settings_dns_google">Google · 8.8.8.8</string>
+    <string name="settings_dns_reconnect">The selected resolver applies the next time you connect.</string>
+    <string name="settings_auto_connect">Connect automatically on app launch</string>
+    <string name="settings_auto_connect_summary">On the next app launch, SPEAC will connect with the active profile. VPN permission is required.</string>
+    <string name="settings_app_routes">Per-app node routing</string>
+    <string name="settings_app_routes_no_profile">Choose a Clash/Mihomo profile first.</string>
+    <string name="settings_app_routes_count">%1$d apps assigned to a dedicated node</string>
+    <string name="settings_app_routes_summary">Selected apps use the chosen proxy node; other apps follow the profile rules.</string>
+    <string name="settings_configure_apps">Choose app nodes</string>
+    <string name="settings_kill_switch">Always-on VPN &amp; kill switch</string>
+    <string name="settings_kill_switch_summary">In Android VPN settings, enable SPEAC’s Always-on VPN and Block connections without VPN to have Android enforce the kill switch.</string>
+    <string name="settings_open_vpn_settings">Open Android VPN settings</string>
+    <string name="settings_app_routes_dialog_summary">Choose the Mihomo proxy node used by each app. Changes apply after reconnecting.</string>
+    <string name="settings_app_search">Search apps or package names</string>
+    <string name="settings_no_routeable_apps">No eligible launcher apps found. Apps that share an Android UID are omitted.</string>
+    <string name="settings_route_default">Profile rules</string>
+    <string name="settings_save_routes">Save routes</string>
+</resources>
